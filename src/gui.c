@@ -8,6 +8,7 @@
 // Модуль "gui" (GUI raygui raylib версия)
 //====================================================================
 
+#include <stdio.h>
 #include <string.h>
 #include <stdint.h>
 #include <stdbool.h>
@@ -26,11 +27,27 @@ static int screenHeight = 820;
 static Font cyrillicFont;
 static float sizeCyrillicFont = 0.0f;
 
+// The font is searched near the executable file (in its folder and in the folder above it, which is the project folder
+// when the executable file is in bin) and then in the working directory, so the program starts from any folder.
+static Font load_CyrillicFont(void)
+{
+    static const char *const fontFiles[] = {"fonts/dejavu.fnt", "../fonts/dejavu.fnt"};
+    const char *const appDirectory = GetApplicationDirectory();
+    char fontFile[1024];
+    for (size_t i = 0; i < sizeof(fontFiles) / sizeof(fontFiles[0]); i++)
+    {
+        snprintf(fontFile, sizeof(fontFile), "%s%s", appDirectory, fontFiles[i]);
+        if (FileExists(fontFile))
+            return LoadFont(fontFile);
+    }
+    return LoadFont("fonts/dejavu.fnt");
+}
+
 void gui_Init(void)
 {
     InitWindow(screenWidth, screenHeight, "Решение задачи Эйнштейна на РефалАБ");
     SetExitKey(0);
-    cyrillicFont = LoadFont("fonts/dejavu.fnt");
+    cyrillicFont = load_CyrillicFont();
     SetTargetFPS(60);
     GuiSetFont(cyrillicFont);
     sizeCyrillicFont = (float)cyrillicFont.baseSize + 1.0f;

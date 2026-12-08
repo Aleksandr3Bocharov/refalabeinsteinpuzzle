@@ -5,7 +5,7 @@
 **Решение [задачи Эйнштейна](https://ru.wikipedia.org/wiki/Загадка_Эйнштейна) на языке [РефалАБ](https://github.com/Aleksandr3Bocharov/refalab)**
 
 [![Лицензия: BSL-1.0](https://img.shields.io/badge/лицензия-BSL--1.0-blue.svg)](LICENSE_1_0.txt)
-[![РефалАБ](https://img.shields.io/badge/РефалАБ-2.1+-orange.svg)](https://github.com/Aleksandr3Bocharov/refalab)
+[![РефалАБ](https://img.shields.io/badge/РефалАБ-2.3+-orange.svg)](https://github.com/Aleksandr3Bocharov/refalab)
 [![Компилятор](https://img.shields.io/badge/компилятор-Clang-lightgrey.svg)](https://clang.llvm.org/)
 [![Платформы](https://img.shields.io/badge/платформы-Windows%20%7C%20Linux%20%7C%20macOS-success.svg)](#-сборка-и-запуск)
 
@@ -68,16 +68,10 @@
 
 ### Для обеих версий
 
-- **РефалАБ** версии **2.1** или выше;
-- компилятор C **Clang**;
-- настроенные переменные окружения (см. [документацию РефалАБ](https://github.com/Aleksandr3Bocharov/refalab)):
+- **РефалАБ** версии **2.3** или выше, собранный по его инструкции; нужен сборщик **`refalabb`** (он лежит в папке `bin` РефалАБ-системы; запускайте его по полному пути или добавьте эту папку в `PATH`);
+- компилятор C **Clang**.
 
-| Переменная | Назначение |
-| :--- | :--- |
-| `REFALABBIN` | путь к исполняемым файлам РефалАБ |
-| `REFALABCFLAGS` | флаги компилятора C |
-| `REFALABINCLUDE` | путь к заголовочным файлам |
-| `REFALABLFLAGS` | флаги компоновщика |
+Переменные окружения РефалАБ настраивать не нужно: `refalabb` находит РефалАБ-систему по расположению своего исполняемого файла.
 
 ### Дополнительно для GUI версии
 
@@ -88,10 +82,11 @@
 
 1. Скачайте [raylib 5.5 для Windows x64](https://github.com/raysan5/raylib/releases/download/5.5/raylib-5.5_win64_mingw-w64.zip) или [для Windows x86](https://github.com/raysan5/raylib/releases/download/5.5/raylib-5.5_win32_mingw-w64.zip) (mingw-w64);
 2. Распакуйте архив в любую директорию;
-3. В `make_run_gui.bat` замените путь в строке на свой:
+3. В секции `Windows` файла `refalab_gui.prj` замените путь на свой:
 
-```bat
-set RAYLIB=F:\Programming\raylib-5.5_win64_mingw-w64
+```text
+(IncludeDirs F:\Programming\raylib-5.5_win64_mingw-w64\include)
+(LibDirs F:\Programming\raylib-5.5_win64_mingw-w64\lib)
 ```
 
 </details>
@@ -105,7 +100,7 @@ set RAYLIB=F:\Programming\raylib-5.5_win64_mingw-w64
 apt install libraylib-dev
 ```
 
-Скрипт сборки использует системные библиотеки.
+Сборщик использует системные библиотеки.
 
 </details>
 
@@ -113,18 +108,21 @@ apt install libraylib-dev
 
 ## 🚀 Сборка и запуск
 
+Проект собирается сборщиком [`refalabb`](https://github.com/Aleksandr3Bocharov/refalab); команды одинаковы для всех платформ (в Windows можно писать `refalabb`, если его папка в `PATH`). Для каждой версии есть свой манифест: [`refalab.prj`](refalab.prj) (консольная) и [`refalab_gui.prj`](refalab_gui.prj) (GUI).
+
 | | Консольная версия | GUI версия |
 | :--- | :--- | :--- |
-| **Windows** | `make_run.bat` | `make_run_gui.bat` |
-| **POSIX** | `./make_run` | `./make_run_gui` |
+| **Сборка и запуск** | `refalabb run` | `refalabb run -p refalab_gui.prj` |
+| **Только сборка** | `refalabb` | `refalabb -p refalab_gui.prj` |
+
+Объектные файлы и журналы складываются в `build/release`, исполняемые файлы - в `bin`. Режим отладки включается опцией `-d` (`build/debug`, файлы `*_dbg`), опция `-v` показывает выполняемые команды, `refalabb clean` удаляет `build` и `bin`.
 
 ### Консольная версия
 
-Скрипт компилирует исходники РефалАБ, создаёт `bin/refalabeinsteinpuzzle` и запускает его. Программа сама решает задачу, аргументы не нужны.
+`refalabb` компилирует исходники РефалАБ, создаёт `bin/refalabeinsteinpuzzle` и запускает его. Программа сама решает задачу, аргументы не нужны.
 
 ```sh
-./make_run          # POSIX
-make_run.bat        # Windows
+refalabb run
 ```
 
 Программа выводит условия и подсказки, затем ответ и ход решения: таблицу домов после каждой подсказки.
@@ -171,8 +169,7 @@ bin\refalabeinsteinpuzzle.exe        # Windows
 ### GUI версия
 
 ```sh
-./make_run_gui          # POSIX
-make_run_gui.bat        # Windows
+refalabb run -p refalab_gui.prj
 ```
 
 Окно 1300×820 пикселей (после решения уменьшается до 1300×550), 60 FPS, поддержка кириллицы.
@@ -213,6 +210,8 @@ make_run_gui.bat        # Windows
 bin\refalabeinsteinpuzzle_gui.exe        # Windows
 ```
 
+Шрифт `fonts/dejavu.fnt` ищется рядом с исполняемым файлом (в папке `fonts` его папки и в папке `fonts` на уровень выше, то есть в корне проекта, если файл лежит в `bin`), а затем в текущей папке, поэтому GUI можно запускать из любой папки. Если исполняемый файл копируют в другое место, папку `fonts` копируют вместе с ним.
+
 ## 📁 Структура проекта
 
 ```text
@@ -220,10 +219,8 @@ refalabeinsteinpuzzle/
 ├── fonts/             # шрифты для GUI версии
 ├── src/               # исходный код на РефалАБ и C
 │   └── raygui/        # библиотека raygui
-├── make_run           # сборка и запуск, POSIX
-├── make_run.bat       # сборка и запуск, Windows
-├── make_run_gui       # сборка и запуск GUI, POSIX
-├── make_run_gui.bat   # сборка и запуск GUI, Windows
+├── refalab.prj        # манифест консольной версии для refalabb
+├── refalab_gui.prj    # манифест GUI версии для refalabb
 ├── LICENSE_1_0.txt    # лицензия BSL-1.0
 └── README.md
 ```
