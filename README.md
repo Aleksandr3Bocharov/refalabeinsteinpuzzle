@@ -4,7 +4,7 @@
 
 **Решение [задачи Эйнштейна](https://ru.wikipedia.org/wiki/Загадка_Эйнштейна) на языке [РефалАБ](https://github.com/Aleksandr3Bocharov/refalab)**
 
-[![Лицензия: BSL-1.0](https://img.shields.io/badge/лицензия-BSL--1.0-blue.svg)](LICENSE_1_0.txt)
+[![Лицензия: MIT](https://img.shields.io/badge/лицензия-MIT-blue.svg)](LICENSE)
 [![РефалАБ](https://img.shields.io/badge/РефалАБ-2.3+-orange.svg)](https://github.com/Aleksandr3Bocharov/refalab)
 [![Компилятор](https://img.shields.io/badge/компилятор-Clang-lightgrey.svg)](https://clang.llvm.org/)
 [![Платформы](https://img.shields.io/badge/платформы-Windows%20%7C%20Linux%20%7C%20macOS-success.svg)](#-сборка-и-запуск)
@@ -117,11 +117,11 @@ apt install libraylib-dev
 | **Сборка и запуск** | `refalabb run` | `refalabb run -p refalab_gui.prj` |
 | **Только сборка** | `refalabb` | `refalabb -p refalab_gui.prj` |
 
-Объектные файлы и журналы складываются в `build/release`, исполняемые файлы - в `bin`. Режим отладки включается опцией `-d` (`build/debug`, файлы `*_dbg`), опция `-v` показывает выполняемые команды, `refalabb clean` удаляет `build` и `bin`.
+Объектные файлы, штампы и журналы складываются в `build/release/<платформа>/<манифест>/`, исполняемые файлы - в `bin/<платформа>/` (платформа - результат `clang -dumpmachine`, например `x86_64-pc-linux-gnu`). Сборка инкрементальная: заново компилируются и компонуются только устаревшие файлы. Режим отладки включается опцией `-d` (`build/debug/<платформа>/<манифест>/`, файлы `*_dbg`), опция `-v` показывает выполняемые команды, `refalabb clean` удаляет `build` и `bin`.
 
 ### Консольная версия
 
-`refalabb` компилирует исходники РефалАБ, создаёт `bin/refalabeinsteinpuzzle` и запускает его. Программа сама решает задачу, аргументы не нужны.
+`refalabb` компилирует исходники РефалАБ, создаёт `bin/<платформа>/refalabeinsteinpuzzle` (платформа - результат `clang -dumpmachine`, например `x86_64-pc-linux-gnu`) и запускает его. Программа сама решает задачу, аргументы не нужны.
 
 ```sh
 refalabb run
@@ -164,8 +164,8 @@ refalabb run
 **Повторный запуск без перекомпиляции** (быстрее):
 
 ```sh
-./bin/refalabeinsteinpuzzle          # POSIX
-bin\refalabeinsteinpuzzle.exe        # Windows
+./bin/<платформа>/refalabeinsteinpuzzle          # POSIX
+bin\<платформа>\refalabeinsteinpuzzle.exe        # Windows
 ```
 
 ### GUI версия
@@ -208,28 +208,36 @@ refalabb run -p refalab_gui.prj
 **Повторный запуск без перекомпиляции:**
 
 ```sh
-./bin/refalabeinsteinpuzzle_gui          # POSIX
-bin\refalabeinsteinpuzzle_gui.exe        # Windows
+./bin/<платформа>/refalabeinsteinpuzzle_gui          # POSIX
+bin\<платформа>\refalabeinsteinpuzzle_gui.exe        # Windows
 ```
 
-Шрифт `fonts/dejavu.fnt` ищется рядом с исполняемым файлом (в папке `fonts` его папки и в папке `fonts` на уровень выше, то есть в корне проекта, если файл лежит в `bin`), а затем в текущей папке, поэтому GUI можно запускать из любой папки. Если исполняемый файл копируют в другое место, папку `fonts` копируют вместе с ним.
+Шрифт `fonts/dejavu.fnt` ищется в папке `fonts` папки исполняемого файла и папок выше неё (до четырёх уровней, поэтому он находится и при `bin/<платформа>`, и при `bin`, и в корне проекта), а затем в текущей папке, поэтому GUI можно запускать из любой папки. Если исполняемый файл копируют в другое место, папку `fonts` копируют вместе с ним.
 
 ## 📁 Структура проекта
 
 ```text
 refalabeinsteinpuzzle/
-├── fonts/             # шрифты для GUI версии
+├── fonts/             # шрифты для GUI версии и лицензия шрифта DejaVu
 ├── src/               # исходный код на РефалАБ и C
 │   └── raygui/        # библиотека raygui
 ├── refalab.prj        # манифест консольной версии для refalabb
 ├── refalab_gui.prj    # манифест GUI версии для refalabb
-├── LICENSE_1_0.txt    # лицензия BSL-1.0
+├── LICENSE            # лицензия MIT
 └── README.md
 ```
 
 ## 📄 Лицензия
 
-[Boost Software License 1.0](LICENSE_1_0.txt) (BSL-1.0).
+Исходный код проекта - [MIT License](LICENSE).
+
+Версии, опубликованные ранее под [Boost Software License 1.0](https://www.boost.org/LICENSE_1_0.txt), остаются под ней; для новых версий действует MIT.
+
+Сторонние компоненты в репозитории:
+- шрифт DejaVu Sans в папке `fonts` (файлы `dejavu.fnt` и `dejavu.png`) - лицензия DejaVu (на основе Bitstream Vera), текст в [`fonts/LICENSE-DejaVu.txt`](fonts/LICENSE-DejaVu.txt); уведомление об авторских правах и текст лицензии должны сопровождать любые копии шрифта;
+- raygui в папке `src/raygui` - zlib/libpng, текст лицензии в заголовках файлов.
+
+Библиотека raylib в репозиторий не входит и устанавливается отдельно (zlib/libpng).
 
 ## 👤 Автор
 
